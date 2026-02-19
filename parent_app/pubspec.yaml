@@ -1,0 +1,72 @@
+name: parent_monitor
+version: 1.0.0+1
+publish_to: none
+description: Parent monitoring app for device tracking and safety.
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Firebase
+  firebase_core: ^3.12.1
+  firebase_auth: ^5.5.4
+  cloud_firestore: ^5.6.7
+  firebase_messaging: ^15.2.4
+  firebase_storage: ^12.4.4
+  
+  # State Management
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+  
+  # UI & Animations
+  flutter_screenutil: ^5.9.3
+  flutter_animate: ^4.5.2
+  lottie: ^3.3.1
+  shimmer: ^3.0.0
+  animate_do: ^3.3.4
+  glassmorphism: ^3.0.0
+  flutter_staggered_grid_view: ^0.7.0
+  photo_view: ^0.15.0
+  video_player: ^2.9.2
+  chewie: ^1.8.5
+  
+  # Audio
+  just_audio: ^0.9.42
+  
+  # Maps & Location
+  google_maps_flutter: ^2.10.0
+  flutter_polyline_points: ^2.1.0
+  geolocator: ^13.0.2
+  
+  # Charts
+  fl_chart: ^0.69.2
+  syncfusion_flutter_charts: ^28.2.7
+  
+  # Utilities
+  shared_preferences: ^2.5.3
+  
+  # Icons
+  cupertino_icons: ^1.0.8
+  font_awesome_flutter: ^10.8.0
+  
+  # Date & Time
+  intl: ^0.19.0
+  timeago: ^3.7.0
+  
+  # Image
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+
+  # WebRTC
+  flutter_webrtc: ^1.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true

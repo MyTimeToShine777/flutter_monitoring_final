@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeGuard - Complete Implementation Guide</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <style>
+        /* Reset and Base */
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            padding: 0; 
+            font-family: Georgia, "Noto Serif", serif;
+            font-size: 11pt;
+            line-height: 1.6;
+            color: #333;
+            text-align: justify;
+            text-align-last: left;
+        }
+        
+        /* Page Setup */
+        @page {
+            size: A4;
+            margin: 2.5cm 2cm;
+            @top-center { content: string(doctitle); font-size: 9pt; color: #666; }
+            @bottom-center { content: counter(page); font-size: 9pt; }
+        }
+        @page :first { margin: 0; @top-center { content: none; } @bottom-center { content: none; } }
+        @page cover { @top-center { content: none; } @bottom-center { content: none; } }
+        @page toc { @top-center { content: none; } @bottom-center { content: none; } }
+        
+        body { string-set: doctitle ""; }
+        h1 { string-set: doctitle content(); }
+        
+        /* Cover Page */
+        .cover {
+            width: 210mm;
+            height: 297mm;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+            page: cover;
+            page-break-after: always;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #1a1a2e 100%);
+        }
+        
+        .cover::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(ellipse, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+        
+        .cover::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background: linear-gradient(to top, rgba(0,0,0,0.3), transparent);
+        }
+        
+        .cover-shield {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 120px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        
+        .cover-shield::before {
+            content: '';
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+        }
+        
+        .cover-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            width: 80%;
+            z-index: 10;
+            color: white;
+        }
+        
+        .cover-title {
+            font-size: 42pt;
+            font-weight: 700;
+            margin-bottom: 0.5cm;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        .cover-subtitle {
+            font-size: 16pt;
+            font-weight: 400;
+            margin-bottom: 3cm;
+            opacity: 0.9;
+        }
+        
+        .cover-meta {
+            font-size: 12pt;
+            line-height: 2;
+            opacity: 0.8;
+        }
+        
+        .cover-version {
+            position: absolute;
+            bottom: 3cm;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11pt;
+            color: rgba(255,255,255,0.6);
+            z-index: 10;
+        }
+        
+        /* TOC */
+        .toc-page {
+            page: toc;
+            page-break-after: always;
+        }
+        
+        .toc-title {
+            font-size: 24pt;
+            font-weight: bold;
+            margin-bottom: 1cm;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 0.3cm;
+        }
+        
+        .toc { list-style: none; padding: 0; margin: 0; }
+        .toc li { margin: 0.4cm 0; }
+        .toc a { 
+            color: #333; 
+            text-decoration: none; 
+            display: flex;
+            align-items: baseline;
+        }
+        .toc a::after {
+            content: leader('.') target-counter(attr(href url), page);
+            flex: 1;
+            text-align: right;
+        }
+        .toc .toc-h1 { font-weight: bold; font-size: 12pt; }
+        .toc .toc-h2 { padding-left: 1cm; font-size: 11pt; }
+        .toc .toc-h3 { padding-left: 2cm; font-size: 10pt; color: #555; }
+        
+        /* Headings */
+        h1 {
+            font-size: 22pt;
+            font-weight: bold;
+            color: #333;
+            margin-top: 1cm;
+            margin-bottom: 0.5cm;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 0.2cm;
+            page-break-after: avoid;
+        }
+        
+        h2 {
+            font-size: 16pt;
+            font-weight: bold;
+            color: #444;
+            margin-top: 0.8cm;
+            margin-bottom: 0.4cm;
+            border-left: 4px solid #764ba2;
+            padding-left: 0.4cm;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            font-size: 13pt;
+            font-weight: bold;
+            color: #555;
+            margin-top: 0.6cm;
+            margin-bottom: 0.3cm;
+            page-break-after: avoid;
+        }
+        
+        /* Paragraphs */
+        p { margin: 0.4cm 0; }
+        
+        /* Code Blocks */
+        pre {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 0.5cm;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 9pt;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-width: 100%;
+            margin: 0.5cm 0;
+        }
+        
+        code {
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 9.5pt;
+            background: #f1f3f4;
+            padding: 0.1cm 0.2cm;
+            border-radius: 3px;
+            word-break: break-word;
+        }
+        
+        pre code {
+            background: transparent;
+            padding: 0;
+        }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0.5cm 0;
+            max-width: 100%;
+            font-size: 10pt;
+        }
+        
+        thead {
+            display: table-header-group;
+            border-top: 2px solid #333;
+            border-bottom: 1px solid #333;
+        }
+        
+        tbody {
+            border-bottom: 2px solid #333;
+        }
+        
+        th, td {
+            padding: 0.3cm 0.4cm;
+            text-align: left;
+            vertical-align: top;
+        }
+        
+        th {
+            font-weight: bold;
+            background: #f8f9fa;
+        }
+        
+        tr { page-break-inside: avoid; }
+        
+        caption {
+            font-weight: bold;
+            margin-bottom: 0.3cm;
+            text-align: left;
+        }
+        
+        caption::before {
+            content: attr(data-label) "  ";
+        }
+        
+        /* Lists */
+        ul, ol {
+            margin: 0.4cm 0;
+            padding-left: 1cm;
+        }
+        
+        li { margin: 0.2cm 0; }
+        
+        /* Info Boxes */
+        .info-box {
+            border-left: 4px solid #667eea;
+            background: #f8f9ff;
+            padding: 0.5cm;
+            margin: 0.5cm 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .warning-box {
+            border-left: 4px solid #ffc107;
+            background: #fffbeb;
+            padding: 0.5cm;
+            margin: 0.5cm 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .error-box {
+            border-left: 4px solid #dc3545;
+            background: #fff5f5;
+            padding: 0.5cm;
+            margin: 0.5cm 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .success-box {
+            border-left: 4px solid #28a745;
+            background: #f0fff4;
+            padding: 0.5cm;
+            margin: 0.5cm 0;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        /* Feature List */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.3cm;
+            margin: 0.5cm 0;
+        }
+        
+        .feature-item {
+            background: #f8f9fa;
+            padding: 0.3cm;
+            border-radius: 4px;
+            font-size: 10pt;
+        }
+        
+        /* Step Numbers */
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin: 0.5cm 0;
+        }
+        
+        .step-number {
+            width: 1.5em;
+            height: 1.5em;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 10pt;
+            margin-right: 0.4cm;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        /* Architecture Diagram */
+        .arch-box {
+            border: 1px solid #ddd;
+            padding: 0.4cm;
+            margin: 0.3cm 0;
+            background: #fafafa;
+            border-radius: 4px;
+        }
+        
+        .arch-title {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.2cm;
+        }
+        
+        /* Prevent overflow */
+        pre, table, figure, img, svg, blockquote {
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        a { word-break: break-all; color: #667eea; }
+        
+        /* Page breaks */
+        .page-break { page-break-before: always; }
+    </style>
+</head>
+<body>
+    <!-- Cover Page -->
+    <div class="cover">
+        <div class="cover-shield"></div>
+        <div class="cover-content">
+            <h1 class="cover-title">SafeGuard</h1>
+            <p class="cover-subtitle">Complete Implementation Guide</p>
+            <div class="cover-meta">
+                <p>Flutter Device Monitoring System</p>
+                <p>Parent & Child Applications</p>
+                <p>Educational Purpose - With Consent</p>
+            </div>
+        </div>
+        <div class="cover-version">Version 1.0 | February 2026</div>
+    </div>
+    
+    <!-- Table of Contents -->
+    <div class="toc-page">
+        <h2 class="toc-title">Table of Contents</h2>
+        <ul class="toc">
+            <li class="toc-h1"><a href="#sec1">1. Introduction</a></li>
+            <li class="toc-h2"><a href="#sec1-1">1.1 Project Overview</a></li>
+            <li class="toc-h2"><a href="#sec1-2">1.2 Architecture Overview</a></li>
+            <li class="toc-h2"><a href="#sec1-3">1.3 Features Implemented</a></li>
+            <li class="toc-h1"><a href="#sec2">2. Prerequisites</a></li>
+            <li class="toc-h2"><a href="#sec2-1">2.1 Development Environment</a></li>
+            <li class="toc-h2"><a href="#sec2-2">2.2 Required Accounts</a></li>
+            <li class="toc-h2"><a href="#sec2-3">2.3 API Keys Needed</a></li>
+            <li class="toc-h1"><a href="#sec3">3. Firebase Setup</a></li>
+            <li class="toc-h2"><a href="#sec3-1">3.1 Creating Firebase Project</a></li>
+            <li class="toc-h2"><a href="#sec3-2">3.2 Enabling Services</a></li>
+            <li class="toc-h2"><a href="#sec3-3">3.3 Configuration Files</a></li>
+            <li class="toc-h1"><a href="#sec4">4. Parent App Setup</a></li>
+            <li class="toc-h2"><a href="#sec4-1">4.1 Project Structure</a></li>
+            <li class="toc-h2"><a href="#sec4-2">4.2 Dependencies</a></li>
+            <li class="toc-h2"><a href="#sec4-3">4.3 Building the App</a></li>
+            <li class="toc-h1"><a href="#sec5">5. Child App Setup</a></li>
+            <li class="toc-h2"><a href="#sec5-1">5.1 Project Structure</a></li>
+            <li class="toc-h2"><a href="#sec5-2">5.2 Permissions Configuration</a></li>
+            <li class="toc-h2"><a href="#sec5-3">5.3 Background Services</a></li>
+            <li class="toc-h2"><a href="#sec5-4">5.4 Building the App</a></li>
+            <li class="toc-h1"><a href="#sec6">6. Deployment Guide</a></li>
+            <li class="toc-h2"><a href="#sec6-1">6.1 Installing Parent App</a></li>
+            <li class="toc-h2"><a href="#sec6-2">6.2 Installing Child App</a></li>
+            <li class="toc-h2"><a href="#sec6-3">6.3 Pairing Devices</a></li>
+            <li class="toc-h1"><a href="#sec7">7. Troubleshooting</a></li>
+            <li class="toc-h2"><a href="#sec7-1">7.1 Common Issues</a></li>
+            <li class="toc-h2"><a href="#sec7-2">7.2 Permission Issues</a></li>
+            <li class="toc-h2"><a href="#sec7-3">7.3 Firebase Issues</a></li>
+            <li class="toc-h1"><a href="#sec8">8. Security & Privacy</a></li>
+            <li class="toc-h1"><a href="#sec9">9. Next Steps</a></li>
+        </ul>
+    </div>
+    
+    <!-- Section 1: Introduction -->
+    <h1 id="sec1">1. Introduction</h1>
+    
+    <h2 id="sec1-1">1.1 Project Overview</h2>
+    <p>SafeGuard is a comprehensive Flutter-based device monitoring system designed for educational purposes. The system consists of two applications:</p>
+    
+    <div class="info-box">
+        <strong>Important:</strong> This application is designed for educational purposes only and requires explicit consent from both parties. Always comply with local laws and regulations regarding device monitoring.
+    </div>
+    
+    <table>
+        <caption data-label="Table 1">Application Components</caption>
+        <thead>
+            <tr><th>Component</th><th>Purpose</th><th>Target User</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Parent App</td><td>Monitor and manage connected devices</td><td>Parent/Guardian</td></tr>
+            <tr><td>Child App</td><td>Run on monitored device, collect data</td><td>Child/Device Owner</td></tr>
+        </tbody>
+    </table>
+    
+    <h2 id="sec1-2">1.2 Architecture Overview</h2>
+    <p>The system follows a client-server architecture with Firebase as the backend:</p>
+    
+    <div class="arch-box">
+        <div class="arch-title">System Architecture</div>
+        <pre>Parent App (Flutter)          Firebase Backend           Child App (Flutter)
+       |                              |                              |
+       |---- Authentication --------->|                              |
+       |<--- Auth Token --------------|                              |
+       |                              |                              |
+       |---- Read Device Data ------->|                              |
+       |<--- Location, SMS, Calls ----|                              |
+       |                              |<---- Send Location, SMS -----|
+       |                              |<---- App Usage Stats --------|
+       |                              |<---- Battery Status ---------|
+       |                              |                              |
+       |---- Send Commands ---------->|<---- Receive Commands ------|</pre>
+    </div>
+    
+    <h2 id="sec1-3">1.3 Features Implemented</h2>
+    
+    <h3>Parent App Features</h3>
+    <div class="feature-grid">
+        <div class="feature-item">Real-time GPS Tracking</div>
+        <div class="feature-item">Location History</div>
+        <div class="feature-item">Geofencing Alerts</div>
+        <div class="feature-item">SMS Monitoring</div>
+        <div class="feature-item">Call Log Access</div>
+        <div class="feature-item">App Usage Tracking</div>
+        <div class="feature-item">Screen Time Reports</div>
+        <div class="feature-item">Battery Monitoring</div>
+        <div class="feature-item">Device Status</div>
+        <div class="feature-item">Remote Commands</div>
+    </div>
+    
+    <h3>Child App Features</h3>
+    <div class="feature-grid">
+        <div class="feature-item">Background Location Tracking</div>
+        <div class="feature-item">SMS Log Collection</div>
+        <div class="feature-item">Call Log Recording</div>
+        <div class="feature-item">App Usage Monitoring</div>
+        <div class="feature-item">Battery Status Reporting</div>
+        <div class="feature-item">Auto-start on Boot</div>
+        <div class="feature-item">Persistent Connection</div>
+        <div class="feature-item">Foreground Service</div>
+        <div class="feature-item">Stealth Mode Option</div>
+        <div class="feature-item">Data Encryption</div>
+    </div>
+    
+    <!-- Section 2: Prerequisites -->
+    <h1 id="sec2">2. Prerequisites</h1>
+    
+    <h2 id="sec2-1">2.1 Development Environment</h2>
+    
+    <table>
+        <caption data-label="Table 2">Required Software</caption>
+        <thead>
+            <tr><th>Software</th><th>Version</th><th>Download Link</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Flutter SDK</td><td>3.16.0+</td><td>https://docs.flutter.dev/get-started/install</td></tr>
+            <tr><td>Dart SDK</td><td>3.0.0+</td><td>Included with Flutter</td></tr>
+            <tr><td>Android Studio</td><td>Latest</td><td>https://developer.android.com/studio</td></tr>
+            <tr><td>VS Code (optional)</td><td>Latest</td><td>https://code.visualstudio.com/</td></tr>
+            <tr><td>Git</td><td>2.30+</td><td>https://git-scm.com/</td></tr>
+        </tbody>
+    </table>
+    
+    <h3>Verify Flutter Installation</h3>
+    <pre>flutter doctor
+flutter --version</pre>
+    
+    <h2 id="sec2-2">2.2 Required Accounts</h2>
+    
+    <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+            <strong>Google Account</strong> - Required for Firebase and Google Play Console
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+            <strong>Firebase Account</strong> - Create at https://console.firebase.google.com/
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">3</span>
+        <div class="step-content">
+            <strong>Google Cloud Platform</strong> - Enable billing for Maps API
+        </div>
+    </div>
+    
+    <h2 id="sec2-3">2.3 API Keys Needed</h2>
+    
+    <table>
+        <caption data-label="Table 3">Required API Keys</caption>
+        <thead>
+            <tr><th>API</th><th>Purpose</th><th>Where to Get</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>Google Maps API</td><td>Location display in Parent app</td><td>Google Cloud Console</td></tr>
+            <tr><td>Firebase Project</td><td>Backend services</td><td>Firebase Console</td></tr>
+        </tbody>
+    </table>
+    
+    <!-- Section 3: Firebase Setup -->
+    <h1 id="sec3">3. Firebase Setup</h1>
+    
+    <h2 id="sec3-1">3.1 Creating Firebase Project</h2>
+    
+    <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+            Go to <a href="https://console.firebase.google.com/">Firebase Console</a> and click "Create Project"
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+            Enter project name: "safeguard-monitoring"
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">3</span>
+        <div class="step-content">
+            Enable Google Analytics (optional but recommended)
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">4</span>
+        <div class="step-content">
+            Select your analytics account and create the project
+        </div>
+    </div>
+    
+    <h2 id="sec3-2">3.2 Enabling Services</h2>
+    
+    <h3>Enable Authentication</h3>
+    <pre>1. Go to "Authentication" in the left sidebar
+2. Click "Get Started"
+3. Enable "Email/Password" provider
+4. Enable "Google" provider (optional)
+5. Save changes</pre>
+    
+    <h3>Enable Firestore Database</h3>
+    <pre>1. Go to "Firestore Database" in the left sidebar
+2. Click "Create Database"
+3. Choose "Start in production mode"
+4. Select your region (choose closest to your users)
+5. Create database</pre>
+    
+    <h3>Enable Cloud Messaging</h3>
+    <pre>1. Go to "Cloud Messaging" in the left sidebar
+2. Click the gear icon for Project Settings
+3. Go to "Cloud Messaging" tab
+4. Note down the Server Key</pre>
+    
+    <h3>Enable Cloud Storage</h3>
+    <pre>1. Go to "Storage" in the left sidebar
+2. Click "Get Started"
+3. Choose "Start in production mode"
+4. Select your region
+5. Create bucket</pre>
+    
+    <h2 id="sec3-3">3.3 Configuration Files</h2>
+    
+    <h3>For Android Apps</h3>
+    <pre>1. In Firebase Console, click the Android icon to add app
+2. Enter package name: com.safeguard.parent (for Parent app)
+3. Enter package name: com.safeguard.child (for Child app)
+4. Download google-services.json
+5. Place in android/app/ directory for each app</pre>
+    
+    <h3>Firestore Security Rules</h3>
+    <pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Devices accessible by parent
+    match /devices/{deviceId} {
+      allow read: if request.auth != null && resource.data.parent_id == request.auth.uid;
+      allow write: if request.auth != null;
+    }
+    
+    // Pairing requests
+    match /pairing_requests/{code} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}</pre>
+    
+    <!-- Section 4: Parent App Setup -->
+    <h1 id="sec4">4. Parent App Setup</h1>
+    
+    <h2 id="sec4-1">4.1 Project Structure</h2>
+    
+    <pre>parent_app/
+├── android/
+│   └── app/
+│       └── src/
+│           └── main/
+│               └── AndroidManifest.xml
+├── lib/
+│   ├── blocs/
+│   │   ├── auth/
+│   │   │   ├── auth_bloc.dart
+│   │   │   ├── auth_event.dart
+│   │   │   └── auth_state.dart
+│   │   ├── children/
+│   │   │   ├── children_bloc.dart
+│   │   │   ├── children_event.dart
+│   │   │   └── children_state.dart
+│   │   └── dashboard/
+│   │       ├── dashboard_bloc.dart
+│   │       ├── dashboard_event.dart
+│   │       └── dashboard_state.dart
+│   ├── models/
+│   │   ├── child_device.dart
+│   │   └── models.dart
+│   ├── screens/
+│   │   ├── splash_screen.dart
+│   │   ├── login_screen.dart
+│   │   ├── dashboard_screen.dart
+│   │   ├── device_detail_screen.dart
+│   │   ├── location_screen.dart
+│   │   ├── messages_screen.dart
+│   │   ├── calls_screen.dart
+│   │   ├── apps_screen.dart
+│   │   └── settings_screen.dart
+│   ├── services/
+│   │   └── firebase_service.dart
+│   ├── theme/
+│   │   └── app_theme.dart
+│   ├── widgets/
+│   │   ├── device_card.dart
+│   │   ├── glass_container.dart
+│   │   └── animated_button.dart
+│   └── main.dart
+├── assets/
+│   ├── images/
+│   ├── animations/
+│   └── fonts/
+└── pubspec.yaml</pre>
+    
+    <h2 id="sec4-2">4.2 Dependencies</h2>
+    
+    <p>The pubspec.yaml file includes all necessary dependencies. Key packages:</p>
+    
+    <table>
+        <caption data-label="Table 4">Key Dependencies</caption>
+        <thead>
+            <tr><th>Package</th><th>Purpose</th><th>Version</th></tr>
+        </thead>
+        <tbody>
+            <tr><td>firebase_core</td><td>Firebase integration</td><td>^2.24.2</td></tr>
+            <tr><td>firebase_auth</td><td>Authentication</td><td>^4.16.0</td></tr>
+            <tr><td>cloud_firestore</td><td>Database</td><td>^4.14.0</td></tr>
+            <tr><td>google_maps_flutter</td><td>Maps display</td><td>^2.5.0</td></tr>
+            <tr><td>flutter_bloc</td><td>State management</td><td>^8.1.3</td></tr>
+            <tr><td>flutter_animate</td><td>Animations</td><td>^4.3.0</td></tr>
+        </tbody>
+    </table>
+    
+    <h2 id="sec4-3">4.3 Building the App</h2>
+    
+    <h3>Step 1: Get Dependencies</h3>
+    <pre>cd parent_app
+flutter pub get</pre>
+    
+    <h3>Step 2: Add Google Maps API Key</h3>
+    <pre>Edit android/app/src/main/AndroidManifest.xml:
+Replace "YOUR_GOOGLE_MAPS_API_KEY" with your actual API key</pre>
+    
+    <h3>Step 3: Build APK</h3>
+    <pre>flutter build apk --release</pre>
+    
+    <h3>Step 4: Install on Device</h3>
+    <pre>flutter install
+# OR
+adb install build/app/outputs/flutter-apk/app-release.apk</pre>
+    
+    <!-- Section 5: Child App Setup -->
+    <h1 id="sec5">5. Child App Setup</h1>
+    
+    <h2 id="sec5-1">5.1 Project Structure</h2>
+    
+    <pre>child_app/
+├── android/
+│   └── app/
+│       └── src/
+│           └── main/
+│               ├── AndroidManifest.xml
+│               └── java/
+│                   └── com/safeguard/child/
+│                       ├── BootReceiver.java
+│                       ├── SmsReceiver.java
+│                       ├── CallReceiver.java
+│                       └── KeyloggerAccessibilityService.java
+├── lib/
+│   ├── blocs/
+│   │   ├── auth/
+│   │   ├── pairing/
+│   │   └── tracking/
+│   ├── screens/
+│   │   ├── splash_screen.dart
+│   │   ├── pairing_screen.dart
+│   │   └── status_screen.dart
+│   ├── services/
+│   │   ├── tracking_service.dart
+│   │   └── boot_receiver.dart
+│   └── main.dart
+└── pubspec.yaml</pre>
+    
+    <h2 id="sec5-2">5.2 Permissions Configuration</h2>
+    
+    <p>The AndroidManifest.xml includes all necessary permissions for monitoring:</p>
+    
+    <h3>Location Permissions</h3>
+    <pre>&lt;uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /&gt;
+&lt;uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" /&gt;
+&lt;uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" /&gt;</pre>
+    
+    <h3>SMS Permissions</h3>
+    <pre>&lt;uses-permission android:name="android.permission.READ_SMS" /&gt;
+&lt;uses-permission android:name="android.permission.SEND_SMS" /&gt;
+&lt;uses-permission android:name="android.permission.RECEIVE_SMS" /&gt;</pre>
+    
+    <h3>Call Permissions</h3>
+    <pre>&lt;uses-permission android:name="android.permission.READ_CALL_LOG" /&gt;
+&lt;uses-permission android:name="android.permission.READ_PHONE_STATE" /&gt;
+&lt;uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS" /&gt;</pre>
+    
+    <h3>Background Service Permissions</h3>
+    <pre>&lt;uses-permission android:name="android.permission.FOREGROUND_SERVICE" /&gt;
+&lt;uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" /&gt;
+&lt;uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" /&gt;
+&lt;uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" /&gt;</pre>
+    
+    <h2 id="sec5-3">5.3 Background Services</h2>
+    
+    <h3>Auto-Start on Boot</h3>
+    <p>The BootReceiver ensures the app starts automatically after device restart:</p>
+    
+    <pre>&lt;receiver
+    android:name=".BootReceiver"
+    android:enabled="true"
+    android:exported="true"
+    android:permission="android.permission.RECEIVE_BOOT_COMPLETED"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.BOOT_COMPLETED" /&gt;
+        &lt;action android:name="android.intent.action.QUICKBOOT_POWERON" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/receiver&gt;</pre>
+    
+    <h3>Foreground Service</h3>
+    <p>The foreground service keeps the app running in background:</p>
+    
+    <pre>&lt;service
+    android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+    android:exported="false"
+    android:foregroundServiceType="dataSync|location"
+    android:stopWithTask="false" /&gt;</pre>
+    
+    <h3>Accessibility Service (Keylogger)</h3>
+    <pre>&lt;service
+    android:name=".KeyloggerAccessibilityService"
+    android:exported="true"
+    android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.accessibilityservice.AccessibilityService" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/accessibility_service_config" /&gt;
+&lt;/service&gt;</pre>
+    
+    <h2 id="sec5-4">5.4 Building the App</h2>
+    
+    <h3>Step 1: Get Dependencies</h3>
+    <pre>cd child_app
+flutter pub get</pre>
+    
+    <h3>Step 2: Configure Android Project</h3>
+    <pre>cd android
+./gradlew clean
+cd ..</pre>
+    
+    <h3>Step 3: Build APK</h3>
+    <pre>flutter build apk --release</pre>
+    
+    <h3>Step 4: Install on Device</h3>
+    <pre>flutter install
+# OR
+adb install build/app/outputs/flutter-apk/app-release.apk</pre>
+    
+    <!-- Section 6: Deployment Guide -->
+    <h1 id="sec6">6. Deployment Guide</h1>
+    
+    <h2 id="sec6-1">6.1 Installing Parent App</h2>
+    
+    <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+            Install the Parent APK on the monitoring device
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+            Open the app and sign up with email/password
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">3</span>
+        <div class="step-content">
+            Grant necessary permissions when prompted
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">4</span>
+        <div class="step-content">
+            The dashboard will show "No devices connected" initially
+        </div>
+    </div>
+    
+    <h2 id="sec6-2">6.2 Installing Child App</h2>
+    
+    <div class="warning-box">
+        <strong>Important:</strong> The Child app requires extensive permissions. Make sure to grant all permissions for proper functionality.
+    </div>
+    
+    <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+            Install the Child APK on the device to be monitored
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+            Open the app and follow the setup wizard
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">3</span>
+        <div class="step-content">
+            Grant all requested permissions:
+            <ul>
+                <li>Location (Allow all the time)</li>
+                <li>SMS and Call logs</li>
+                <li>Contacts</li>
+                <li>Storage</li>
+                <li>Ignore battery optimizations</li>
+                <li>Accessibility Service (for keylogger)</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">4</span>
+        <div class="step-content">
+            Enter a device name when prompted (e.g., "John's Phone")
+        </div>
+    </div>
+    
+    <h2 id="sec6-3">6.3 Pairing Devices</h2>
+    
+    <div class="step">
+        <span class="step-number">1</span>
+        <div class="step-content">
+            On Child app: A 6-digit pairing code will be generated
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">2</span>
+        <div class="step-content">
+            On Parent app: Tap "Add Device" button
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">3</span>
+        <div class="step-content">
+            Enter the 6-digit pairing code from the Child app
+        </div>
+    </div>
+    
+    <div class="step">
+        <span class="step-number">4</span>
+        <div class="step-content">
+            The devices are now paired! The Child device will appear on the Parent dashboard
+        </div>
+    </div>
+    
+    <div class="success-box">
+        <strong>Success!</strong> Once paired, the Parent app will start receiving data from the Child device including location, SMS, calls, and app usage.
+    </div>
+    
+    <!-- Section 7: Troubleshooting -->
+    <h1 id="sec7">7. Troubleshooting</h1>
+    
+    <h2 id="sec7-1">7.1 Common Issues</h2>
+    
+    <table>
+        <caption data-label="Table 5">Common Issues and Solutions</caption>
+        <thead>
+            <tr><th>Issue</th><th>Cause</th><th>Solution</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>App crashes on startup</td>
+                <td>Missing google-services.json</td>
+                <td>Download and place in android/app/</td>
+            </tr>
+            <tr>
+                <td>Cannot pair devices</td>
+                <td>Code expired or network issue</td>
+                <td>Generate new code, check internet</td>
+            </tr>
+            <tr>
+                <td>Location not updating</td>
+                <td>Location permission denied</td>
+                <td>Grant "Allow all the time" permission</td>
+            </tr>
+            <tr>
+                <td>App stops after closing</td>
+                <td>Battery optimization</td>
+                <td>Add to battery whitelist</td>
+            </tr>
+            <tr>
+                <td>SMS not syncing</td>
+                <td>SMS permission not granted</td>
+                <td>Enable SMS permission in settings</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <h2 id="sec7-2">7.2 Permission Issues</h2>
+    
+    <h3>Android 10+ Location Permission</h3>
+    <pre>1. Go to Settings > Apps > SafeGuard > Permissions
+2. Tap Location
+3. Select "Allow all the time"
+4. Enable "Use precise location"</pre>
+    
+    <h3>Disable Battery Optimization</h3>
+    <pre>1. Go to Settings > Apps > SafeGuard
+2. Tap Battery
+3. Select "Unrestricted" or "Don't optimize"
+4. Enable "Allow background activity"</pre>
+    
+    <h3>Enable Auto-Start</h3>
+    <pre>1. Go to Settings > Apps > SafeGuard
+2. Find "Auto-start" or "App launch"
+3. Enable auto-start permission
+4. Some devices: Settings > Battery > App Launch</pre>
+    
+    <h2 id="sec7-3">7.3 Firebase Issues</h2>
+    
+    <h3>Authentication Errors</h3>
+    <pre>1. Check if Email/Password provider is enabled
+2. Verify google-services.json is correct
+3. Check Firebase project settings</pre>
+    
+    <h3>Firestore Permission Denied</h3>
+    <pre>1. Update Firestore security rules
+2. Ensure user is authenticated
+3. Check document path permissions</pre>
+    
+    <h3>Build Errors</h3>
+    <pre>1. Run flutter clean
+2. Delete pubspec.lock
+3. Run flutter pub get
+4. Rebuild the app</pre>
+    
+    <!-- Section 8: Security & Privacy -->
+    <h1 id="sec8">8. Security & Privacy</h1>
+    
+    <div class="warning-box">
+        <strong>Legal Notice:</strong> This application is for educational purposes only. Using monitoring software without explicit consent may violate privacy laws in your jurisdiction.
+    </div>
+    
+    <h3>Best Practices</h3>
+    <ul>
+        <li>Always obtain explicit consent from the device owner</li>
+        <li>Use strong passwords for Firebase accounts</li>
+        <li>Enable Firebase App Check for additional security</li>
+        <li>Regularly update dependencies for security patches</li>
+        <li>Encrypt sensitive data before storing</li>
+        <li>Implement data retention policies</li>
+    </ul>
+    
+    <h3>Data Protection</h3>
+    <ul>
+        <li>All data is stored in your Firebase project</li>
+        <li>Configure Firestore security rules properly</li>
+        <li>Enable Firebase Authentication</li>
+        <li>Use HTTPS for all communications</li>
+    </ul>
+    
+    <!-- Section 9: Next Steps -->
+    <h1 id="sec9">9. Next Steps</h1>
+    
+    <h3>Feature Enhancements</h3>
+    <ul>
+        <li>Add geofencing with custom boundaries</li>
+        <li>Implement screen recording functionality</li>
+        <li>Add social media monitoring (WhatsApp, Instagram)</li>
+        <li>Create web dashboard for desktop access</li>
+        <li>Add export functionality for reports</li>
+        <li>Implement real-time alerts and notifications</li>
+    </ul>
+    
+    <h3>Optimization Ideas</h3>
+    <ul>
+        <li>Implement data compression for faster sync</li>
+        <li>Add offline mode with local caching</li>
+        <li>Optimize battery usage</li>
+        <li>Add stealth mode option</li>
+        <li>Implement end-to-end encryption</li>
+    </ul>
+    
+    <h3>Testing Checklist</h3>
+    <ul>
+        <li>Test on different Android versions (10, 11, 12, 13, 14)</li>
+        <li>Test on various device manufacturers</li>
+        <li>Verify background service persistence</li>
+        <li>Test auto-start after reboot</li>
+        <li>Verify data accuracy</li>
+        <li>Test with poor network conditions</li>
+    </ul>
+    
+    <div class="success-box">
+        <strong>Congratulations!</strong> You now have a complete understanding of the SafeGuard monitoring system. Follow this guide carefully to build, deploy, and use the application responsibly.
+    </div>
+    
+</body>
+</html>

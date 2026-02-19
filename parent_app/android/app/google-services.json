@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "769034569354",
+    "project_id": "safeguard-monitor-app",
+    "storage_bucket": "safeguard-monitor-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:769034569354:android:ecc33b885a8eea5e1ecf73",
+        "android_client_info": {
+          "package_name": "com.safeguard.child"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeg2j6oe4UQVHnIyCBOaoIq-Zm9gbnZNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:769034569354:android:8ba597597b47f5701ecf73",
+        "android_client_info": {
+          "package_name": "com.safeguard.parent"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeg2j6oe4UQVHnIyCBOaoIq-Zm9gbnZNw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
