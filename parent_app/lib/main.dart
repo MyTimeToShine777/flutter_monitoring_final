@@ -19,6 +19,7 @@ import 'screens/splash_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'theme/app_theme.dart';
+import 'blocs/theme/theme_cubit.dart';
 
 import 'services/config_service.dart';
 import 'screens/setup/setup_screen.dart';
@@ -109,25 +110,32 @@ class ParentMonitorApp extends StatelessWidget {
           providers: [
             RepositoryProvider(create: (_) => FirebaseService()),
           ],
-          child: MultiBlocProvider(
-            providers: [
-              BlocProvider(
-                create: (context) => AuthBloc(context.read<FirebaseService>())
-                  ..add(AppStarted()),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (context) => AuthBloc(context.read<FirebaseService>())
+                    ..add(AppStarted()),
+                ),
+                BlocProvider(
+                  create: (context) => ChildrenBloc(context.read<FirebaseService>()),
+                ),
+                BlocProvider(
+                  create: (context) => ThemeCubit(),
+                ),
+              ],
+              child: BlocBuilder<ThemeCubit, ThemeMode>(
+                builder: (context, themeMode) {
+                  return MaterialApp(
+                    title: 'Parent Monitor',
+                    debugShowCheckedModeBanner: false,
+                    theme: AppTheme.lightTheme,
+                    darkTheme: AppTheme.darkTheme,
+                    themeMode: themeMode,
+                    home: const AppNavigator(),
+                  );
+                },
               ),
-              BlocProvider(
-                create: (context) => ChildrenBloc(context.read<FirebaseService>()),
-              ),
-            ],
-            child: MaterialApp(
-              title: 'Parent Monitor',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.lightTheme,
-              darkTheme: AppTheme.darkTheme,
-              themeMode: ThemeMode.dark,
-              home: const AppNavigator(),
             ),
-          ),
         );
       },
     );

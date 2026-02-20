@@ -28,6 +28,7 @@
         "font_awesome_flutter",
         "geolocator",
         "glassmorphism",
+        "google_fonts",
         "google_maps_flutter",
         "image_picker",
         "intl",
@@ -495,6 +496,13 @@
         "path_provider_linux",
         "path_provider_platform_interface",
         "path_provider_windows"
+      ]
+    },
+    {
+      "name": "logger",
+      "version": "2.6.2",
+      "dependencies": [
+        "meta"
       ]
     },
     {
@@ -1180,6 +1188,11 @@
       "dependencies": []
     },
     {
+      "name": "js",
+      "version": "0.7.2",
+      "dependencies": []
+    },
+    {
       "name": "file_selector_windows",
       "version": "0.9.3+5",
       "dependencies": [
@@ -1557,16 +1570,14 @@
       ]
     },
     {
-      "name": "logger",
-      "version": "2.6.2",
+      "name": "google_fonts",
+      "version": "6.3.3",
       "dependencies": [
-        "meta"
+        "crypto",
+        "flutter",
+        "http",
+        "path_provider"
       ]
-    },
-    {
-      "name": "js",
-      "version": "0.7.2",
-      "dependencies": []
     }
   ],
   "configVersion": 1

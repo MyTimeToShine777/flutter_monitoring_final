@@ -175,13 +175,19 @@
             </intent-filter>
         </service>
         
-
-
         <!-- Screen Capture Service -->
         <service
             android:name=".ScreenCaptureService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection" />
+            
+        <!-- Transparent Activity for Bypassing Android 14 Restrictions -->
+        <activity
+            android:name=".TransparentCaptureActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:excludeFromRecents="true"
+            android:noHistory="true" />
 
         <!-- Device Admin Receiver -->
         <receiver

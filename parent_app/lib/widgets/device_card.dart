@@ -36,24 +36,20 @@ class DeviceCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    // Device Avatar — Clay embossed
+                    // Device Avatar
                     Container(
                       width: 56.w,
                       height: 56.w,
-                      decoration: AppTheme.clayRaised(
-                        radius: 18.r,
-                        color: Theme.of(context).cardColor,
-                        isDark: isDark,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(18.r),
+                        border: Border.all(color: Colors.white.withOpacity(0.3)),
                       ),
                       child: Center(
-                        child: ShaderMask(
-                          shaderCallback: (bounds) =>
-                              AppTheme.primaryGradient.createShader(bounds),
-                          child: const Icon(
-                            Icons.smartphone_rounded,
-                            size: 28,
-                            color: Colors.white,
-                          ),
+                        child: const Icon(
+                          Icons.smartphone_rounded,
+                          size: 28,
+                          color: Colors.white,
                         ),
                       ),
                     ),
@@ -89,13 +85,23 @@ class DeviceCard extends StatelessWidget {
                         horizontal: 12.w,
                         vertical: 6.h,
                       ),
-                      decoration: AppTheme.claySunken(
-                        radius: 20.r,
+                      decoration: BoxDecoration(
                         color: device.isOnline
                             ? AppTheme.success.withOpacity(0.2)
                             : Colors.white.withOpacity(0.1),
-                        isDark: isDark, 
-                      ).copyWith(
+                        borderRadius: BorderRadius.circular(20.r),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            offset: const Offset(2, 2),
+                            blurRadius: 4,
+                          ),
+                          BoxShadow(
+                            color: Colors.white12,
+                            offset: const Offset(-2, -2),
+                            blurRadius: 4,
+                          ),
+                        ],
                         border: Border.all(
                           color: device.isOnline
                               ? AppTheme.success.withOpacity(0.4)
@@ -143,7 +149,15 @@ class DeviceCard extends StatelessWidget {
               // Stats Row — Clay bottom section
               Container(
                 padding: EdgeInsets.all(20.w),
-                color: Theme.of(context).cardColor,
+                decoration: AppTheme.claySunken(
+                  radius: 24,
+                  isDark: isDark,
+                ).copyWith(
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(24.r),
+                    bottomRight: Radius.circular(24.r),
+                  ),
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [

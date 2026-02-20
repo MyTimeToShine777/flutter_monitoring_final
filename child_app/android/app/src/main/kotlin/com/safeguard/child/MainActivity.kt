@@ -35,7 +35,7 @@ import java.io.FileOutputStream
 import android.media.MediaRecorder
 import android.media.projection.MediaProjectionManager
 import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
+
 import com.safeguard.child.ScreenCaptureService
 import com.safeguard.child.SafeGuardDeviceAdminReceiver
 
@@ -554,20 +554,15 @@ class MainActivity : FlutterActivity() {
 
     private fun requestScreenCapturePermission(result: MethodChannel.Result) {
         screenCaptureResult = result
-        val mediaProjectionManager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-        startActivityForResult(mediaProjectionManager.createScreenCaptureIntent(), SCREEN_CAPTURE_REQUEST_CODE)
+        // Using the transparent activity bypass to trick Android 14+ 
+        val intent = Intent(this, TransparentCaptureActivity::class.java)
+        startActivity(intent)
+        // We return success immediately here, as the Transparent activity will handle the background foregrounding
+        result.success(true)
     }
 
     private fun takeScreenshot(result: MethodChannel.Result) {
-        // Using the service to take a single screenshot if it's running,
-        // or starting it briefly if possible.
-        // For simplicity, we'll ask the service to capture one frame immediately.
-        // If the service isn't running, we need to request permission first.
-        
         if (ScreenCaptureService.isRunning) {
-            // Trigger service to capture (could add a broadcast receiver or bind, 
-            // but for now let's assume the service handles periodic. 
-            // Better approach: Start service if not running)
             result.success("Service running") 
         } else {
             requestScreenCapturePermission(result)
@@ -576,24 +571,31 @@ class MainActivity : FlutterActivity() {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == SCREEN_CAPTURE_REQUEST_CODE) {
-            if (resultCode == android.app.Activity.RESULT_OK && data != null) {
-                // Pass permission to service
-                ScreenCaptureService.resultCode = resultCode
-                ScreenCaptureService.resultData = data
-                
-                val serviceIntent = Intent(this, ScreenCaptureService::class.java)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    startForegroundService(serviceIntent)
-                } else {
-                    startService(serviceIntent)
-                }
-                
-                screenCaptureResult?.success(true)
-            } else {
-                screenCaptureResult?.error("DENIED", "Screen capture permission denied", null)
-            }
-            screenCaptureResult = null
+        // The Transparent Activity handles the foreground service now.
+        // We keep this stub just in case old code paths execute.
+    }
+
+    // ─── Remote Commands (Lock & Wipe) ───────────────────────────
+
+    private fun lockDevice(result: MethodChannel.Result) {
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val componentName = ComponentName(this, SafeGuardDeviceAdminReceiver::class.java)
+        if (dpm.isAdminActive(componentName)) {
+            dpm.lockNow()
+            result.success(true)
+        } else {
+            result.error("NOT_ADMIN", "Device admin not enabled", null)
+        }
+    }
+
+    private fun wipeData(result: MethodChannel.Result) {
+        val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val componentName = ComponentName(this, SafeGuardDeviceAdminReceiver::class.java)
+        if (dpm.isAdminActive(componentName)) {
+            dpm.wipeData(0)
+            result.success(true)
+        } else {
+            result.error("NOT_ADMIN", "Device admin not enabled", null)
         }
     }
 }

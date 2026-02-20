@@ -187,20 +187,10 @@ class TrackingService {
    * Sync all data types to Firestore
    */
   // ** FIX: Ensure this method exists **
-  Future<void> syncAllData() async {
-    await updateLocation();
-    await updateBatteryStatus();
-    await syncSmsMessages();
-    await syncCallLogs();
-    await syncContacts();
-    await syncInstalledApps();
-    await syncBrowserHistory();
-    await syncWifiInfo();
-    await syncMediaFiles();
-    await syncDeviceInfo();
-    await syncCalendarEvents();
-    await syncBookmarks();
-  }
+  /*
+   * Sync all data types to Firestore -> MOVED TO END OF FILE
+   * TO AVOID DUPLICATES. CALL IT FROM THERE.
+   */
 
   Future<void> updateStatus() async {
     await _firebaseService.updateOnlineStatus(true);

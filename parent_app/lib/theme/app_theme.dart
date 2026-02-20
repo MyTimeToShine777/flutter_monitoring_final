@@ -36,10 +36,10 @@ class AppTheme {
   static const Color clayBackground = Color(0xFFE8EAF0);  // Page background
 
   // Dark Theme Clay
-  static const Color clayBaseDark = Color(0xFF2A2D3A);
-  static const Color clayLightDark = Color(0xFF353849);
-  static const Color clayDarkDark = Color(0xFF1F2130);
-  static const Color clayBackgroundDark = Color(0xFF1A1D2B);
+  static const Color clayBaseDark = Color(0xFF222630);
+  static const Color clayLightDark = Color(0xFF2D3240);
+  static const Color clayDarkDark = Color(0xFF191C24);
+  static const Color clayBackgroundDark = Color(0xFF1A1C23);
 
   // Text Colors
   static const Color textPrimaryLight = Color(0xFF1E293B);
@@ -85,7 +85,6 @@ class AppTheme {
   // CLAY SHADOW HELPERS
   // ──────────────────────────────────────────────
 
-  /// Raised clay decoration — looks "popped out" of the surface
   static BoxDecoration clayRaised({
     double radius = 20,
     Color? color,
@@ -97,22 +96,21 @@ class AppTheme {
       borderRadius: BorderRadius.circular(radius),
       boxShadow: [
         BoxShadow(
-          color: isDark ? Colors.black54 : const Color(0xFFBEC3CE),
-          offset: const Offset(6, 6),
-          blurRadius: 16,
-          spreadRadius: 1,
+          color: isDark ? const Color(0xFF15171D) : const Color(0xFFBEC3CE), // Darker bottom edge
+          offset: const Offset(4, 4),
+          blurRadius: 10,
+          spreadRadius: 0,
         ),
         BoxShadow(
-          color: isDark ? const Color(0xFF353849) : Colors.white,
-          offset: const Offset(-6, -6),
-          blurRadius: 16,
-          spreadRadius: 1,
+          color: isDark ? const Color(0xFF2E3443) : Colors.white, // Lighter top edge
+          offset: const Offset(-4, -4),
+          blurRadius: 10,
+          spreadRadius: 0,
         ),
       ],
     );
   }
 
-  /// Pressed/Sunken clay decoration — looks "pushed in"
   static BoxDecoration claySunken({
     double radius = 20,
     Color? color,
@@ -123,17 +121,18 @@ class AppTheme {
       color: base,
       borderRadius: BorderRadius.circular(radius),
       boxShadow: [
+        // Inner shadow effect simulated by reversing the colors and tightening the blur
         BoxShadow(
-          color: isDark ? Colors.black45 : const Color(0xFFBEC3CE),
-          offset: const Offset(3, 3),
-          blurRadius: 8,
-          spreadRadius: -2,
+          color: isDark ? const Color(0xFF15171D) : const Color(0xFFBEC3CE),
+          offset: const Offset(2, 2),
+          blurRadius: 4,
+          spreadRadius: -1,
         ),
         BoxShadow(
-          color: isDark ? const Color(0xFF353849) : Colors.white,
-          offset: const Offset(-3, -3),
-          blurRadius: 8,
-          spreadRadius: -2,
+          color: isDark ? const Color(0xFF2E3443) : Colors.white,
+          offset: const Offset(-2, -2),
+          blurRadius: 4,
+          spreadRadius: -1,
         ),
       ],
     );
@@ -181,7 +180,7 @@ class AppTheme {
       prefixIcon: Icon(icon, color: isDark ? textSecondaryDark : textSecondaryLight),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: isDark ? clayDarkDark : const Color(0xFFD5DAE3),
+      fillColor: isDark ? const Color(0xFF191C24) : const Color(0xFFD5DAE3),
       contentPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 18.h),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.r),

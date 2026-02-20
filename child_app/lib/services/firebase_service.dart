@@ -712,6 +712,62 @@ class FirebaseService {
   // REMOTE PHOTOS / AUDIO (upload results)
   // ═══════════════════════════════════════════
 
+  // ═══════════════════════════════════════════
+  // REMOTE PHOTOS / AUDIO / FILES (Upload Helpers)
+  // ═══════════════════════════════════════════
+
+  Future<String?> uploadPhoto(File file, String folder) async {
+    try {
+      final deviceId = await _getDeviceId();
+      if (deviceId == null) return null;
+      
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final storagePath = 'media/$deviceId/$folder/$fileName';
+      final ref = FirebaseStorage.instance.ref().child(storagePath);
+      
+      await ref.putFile(file);
+      return await ref.getDownloadURL();
+    } catch (e) {
+      print('Failed to upload photo: $e');
+      return null;
+    }
+  }
+
+  Future<String?> uploadAudio(File file, String folder) async {
+    try {
+      final deviceId = await _getDeviceId();
+      if (deviceId == null) return null;
+      
+      final fileName = '${DateTime.now().millisecondsSinceEpoch}.m4a';
+      final storagePath = 'media/$deviceId/$folder/$fileName';
+      final ref = FirebaseStorage.instance.ref().child(storagePath);
+      
+      await ref.putFile(file);
+      return await ref.getDownloadURL();
+    } catch (e) {
+      print('Failed to upload audio: $e');
+      return null;
+    }
+  }
+  
+  Future<void> saveLiveCameraPhoto({
+    required String downloadUrl,
+    required String camera,
+  }) async {
+    final doc = await _deviceDoc();
+    if (doc == null) return;
+    try {
+      await doc.collection('liveCameraPhotos').add({
+        'downloadUrl': downloadUrl,
+        'camera': camera,
+        'capturedAt': FieldValue.serverTimestamp(),
+        'deviceId': await _getDeviceId(),
+      });
+    } catch (e) {
+      print('Failed to save live camera photo: $e');
+    }
+  }
+
   Future<void> saveRemotePhoto({
     required String downloadUrl,
     required String camera, // 'front' or 'back'
@@ -819,41 +875,5 @@ class FirebaseService {
     }
   }
 
-  // ═══════════════════════════════════════════
-  // LIVE CAMERA (silent capture)
-  // ═══════════════════════════════════════════
-
-  Future<void> saveLiveCameraPhoto({
-    required String downloadUrl,
-    required String camera,
-  }) async {
-    final doc = await _deviceDoc();
-    if (doc == null) return;
-    try {
-      await doc.collection('liveCameraPhotos').add({
-        'downloadUrl': downloadUrl,
-        'camera': camera,
-        'capturedAt': FieldValue.serverTimestamp(),
-        'deviceId': await _getDeviceId(),
-      });
-    } catch (e) {
-      print('Failed to save live camera photo: $e');
-    }
-  }
-
-  /// Upload a photo file to Firebase Storage and return the download URL
-  Future<String?> uploadPhoto(File photoFile, String folder) async {
-    try {
-      final deviceId = await _getDeviceId();
-      if (deviceId == null) return null;
-      final ref = FirebaseStorage.instance.ref()
-          .child('devices/$deviceId/$folder/${DateTime.now().millisecondsSinceEpoch}.jpg');
-      final uploadTask = await ref.putFile(photoFile);
-      return await uploadTask.ref.getDownloadURL();
-    } catch (e) {
-      print('Failed to upload photo: $e');
-      return null;
-    }
-  }
 }
 

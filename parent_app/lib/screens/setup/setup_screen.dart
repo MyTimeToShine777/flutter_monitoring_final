@@ -174,7 +174,7 @@ class _SetupScreenState extends State<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
+      backgroundColor: AppTheme.clayBackground,
       appBar: AppBar(
         title: const Text('App Setup'),
         backgroundColor: Colors.transparent,
@@ -190,34 +190,36 @@ class _SetupScreenState extends State<SetupScreen> {
               Text(
                 'Configure Credentials',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  color: AppTheme.textPrimary,
+                  color: AppTheme.textPrimaryLight,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               SizedBox(height: 8.h),
               Text(
                 'Enter your Firebase and Metered.ca credentials to connect the app to your own backend.',
-                style: TextStyle(color: AppTheme.textSecondary, fontSize: 14.sp),
+                style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 14.sp),
               ),
               SizedBox(height: 24.h),
               
               _buildSectionTitle('Firebase Configuration'),
-              _buildTextField('API Key', _apiKeyController),
-              _buildTextField('App ID', _appIdController),
-              _buildTextField('Project ID', _projectIdController),
-              _buildTextField('Messaging Sender ID', _messagingSenderIdController),
-              _buildTextField('Storage Bucket', _storageBucketController),
+              _buildTextField('API Key', _apiKeyController, icon: Icons.key_rounded),
+              _buildTextField('App ID', _appIdController, icon: Icons.apps_rounded),
+              _buildTextField('Project ID', _projectIdController, icon: Icons.folder_copy_rounded),
+              _buildTextField('Messaging Sender ID', _messagingSenderIdController, icon: Icons.message_rounded),
+              _buildTextField('Storage Bucket', _storageBucketController, icon: Icons.sd_storage_rounded),
               
               SizedBox(height: 24.h),
               _buildSectionTitle('Metered.ca (TURN)'),
               
               // Metered.ca Instructions
               Container(
-                padding: const EdgeInsets.all(12),
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: AppTheme.surface,
-                  borderRadius: BorderRadius.circular(8),
+                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.only(bottom: 24),
+                decoration: AppTheme.clayRaised(
+                  radius: 16,
+                  isDark: Theme.of(context).brightness == Brightness.dark,
+                  color: Theme.of(context).cardColor,
+                ).copyWith(
                   border: Border(left: BorderSide(color: AppTheme.primaryColor, width: 4)),
                 ),
                 child: Column(
@@ -225,7 +227,7 @@ class _SetupScreenState extends State<SetupScreen> {
                   children: [
                     Text(
                       'Instructions:',
-                      style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.bold, fontSize: 14.sp),
+                      style: TextStyle(color: AppTheme.textPrimaryLight, fontWeight: FontWeight.bold, fontSize: 14.sp),
                     ),
                     SizedBox(height: 4.h),
                     Text(
@@ -233,13 +235,13 @@ class _SetupScreenState extends State<SetupScreen> {
                       '2. Dashboard -> Developers -> API Key.\n'
                       '3. Copy your API Key (e.g. e8b1...).\n'
                       '4. Paste it below.',
-                      style: TextStyle(color: AppTheme.textSecondary, fontSize: 13.sp, height: 1.4),
+                      style: TextStyle(color: AppTheme.textSecondaryLight, fontSize: 13.sp, height: 1.4),
                     ),
                   ],
                 ),
               ),
 
-              _buildTextField('Metered API Key', _turnCredController, hint: 'e.g. e8b13ab3e98c...'), 
+              _buildTextField('Metered API Key', _turnCredController, hint: 'e.g. e8b13ab3e98c...', icon: Icons.vpn_key_rounded), 
               // Reusing _turnCredController for API Key storage temporarily to avoid redefining vars, 
               // or better: use _turnUrlController for it. Let's use _turnUrlController for API Key.
               
@@ -335,27 +337,18 @@ class _SetupScreenState extends State<SetupScreen> {
     );
   }
 
-  Widget _buildTextField(String label, TextEditingController controller, {bool isPassword = false, String? hint}) {
+  Widget _buildTextField(String label, TextEditingController controller, {bool isPassword = false, String? hint, IconData icon = Icons.text_fields_rounded}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: controller,
         obscureText: isPassword,
-        style: TextStyle(color: AppTheme.textPrimary),
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          labelStyle: TextStyle(color: AppTheme.textSecondary),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppTheme.textSecondary.withOpacity(0.3)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: AppTheme.primaryColor),
-          ),
-          filled: true,
-          fillColor: AppTheme.surface,
+        style: TextStyle(color: isDark ? AppTheme.textPrimaryDark : AppTheme.textPrimaryLight),
+        decoration: AppTheme.skeuTextField(
+          label: hint ?? label,
+          icon: icon,
+          isDark: isDark,
         ),
         validator: (value) => value?.isEmpty ?? true ? 'Required' : null,
       ),

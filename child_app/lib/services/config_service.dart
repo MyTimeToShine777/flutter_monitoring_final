@@ -93,4 +93,21 @@ class ConfigService {
     meteredApiKey = apiKeyMetered;
     isConfigured = true;
   }
+  static Future<void> clearConfig() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.clear();
+    
+    // Clear memory
+    firebaseApiKey = null;
+    firebaseAppId = null;
+    firebaseMessagingSenderId = null;
+    firebaseProjectId = null;
+    firebaseStorageBucket = null;
+    turnUrl = null;
+    turnUsername = null;
+    turnCredential = null;
+    meteredApiKey = null;
+    
+    isConfigured = false;
+  }
 }
